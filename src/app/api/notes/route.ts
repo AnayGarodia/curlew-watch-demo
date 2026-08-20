@@ -1,4 +1,4 @@
-// GET /api/notes?q=  — list notes, optionally filtered by a search query
+// GET /api/notes?q= (q filters by title or body)  — list notes, optionally filtered by a search query
 // POST /api/notes     — create a note { title, body }
 import { NextResponse } from "next/server";
 import { listNotes, addNote } from "@/lib/store";

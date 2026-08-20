@@ -1,0 +1,18 @@
+// Tiny in-memory notes store (demo only). Both the API routes and the page
+// read/write through here.
+export type Note = { id: string; title: string; body: string };
+
+const notes: Note[] = [
+  { id: "n1", title: "Welcome", body: "This is a demo notes app." },
+  { id: "n2", title: "Groceries", body: "Milk, eggs, bread." },
+];
+
+export function listNotes(): Note[] {
+  return notes;
+}
+
+export function addNote(title: string, body: string): Note {
+  const note = { id: "n" + (notes.length + 1), title, body };
+  notes.push(note);
+  return note;
+}

@@ -16,3 +16,10 @@ export function addNote(title: string, body: string): Note {
   notes.push(note);
   return note;
 }
+
+export function deleteNote(id: string): boolean {
+  const i = notes.findIndex((n) => n.id === id);
+  if (i === -1) return false;
+  notes.splice(i, 1);
+  return true;
+}

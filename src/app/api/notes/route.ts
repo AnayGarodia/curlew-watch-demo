@@ -1,10 +1,15 @@
-// GET /api/notes  — list all notes
-// POST /api/notes — create a note { title, body }
+// GET /api/notes?q=  — list notes, optionally filtered by a search query
+// POST /api/notes     — create a note { title, body }
 import { NextResponse } from "next/server";
 import { listNotes, addNote } from "@/lib/store";
 
-export async function GET() {
-  return NextResponse.json({ notes: listNotes() });
+export async function GET(request: Request) {
+  const q = new URL(request.url).searchParams.get("q")?.toLowerCase() ?? "";
+  const all = listNotes();
+  const notes = q
+    ? all.filter((n) => n.title.toLowerCase().includes(q) || n.body.toLowerCase().includes(q))
+    : all;
+  return NextResponse.json({ notes });
 }
 
 export async function POST(request: Request) {

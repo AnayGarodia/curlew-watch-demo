@@ -7,6 +7,7 @@ const notes: Note[] = [
   { id: "n2", title: "Groceries", body: "Milk, eggs, bread." },
 ];
 
+// list all notes
 export function listNotes(): Note[] {
   return notes;
 }

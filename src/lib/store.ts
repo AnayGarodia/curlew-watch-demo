@@ -27,3 +27,11 @@ export function deleteNote(id: string): boolean {
 export function getNote(id: string): Note | undefined {
   return notes.find((n) => n.id === id);
 }
+
+export function updateNote(id: string, fields: { title?: string; body?: string }): Note | undefined {
+  const note = notes.find((n) => n.id === id);
+  if (!note) return undefined;
+  if (fields.title !== undefined) note.title = fields.title;
+  if (fields.body !== undefined) note.body = fields.body;
+  return note;
+}

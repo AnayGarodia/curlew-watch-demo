@@ -1,0 +1,176 @@
+{
+  "site": {
+    "name": "watch-demo",
+    "framework": "Next.js 15 with React 18",
+    "base_url": "REVIEW: confirm deploy URL"
+  },
+  "actions": [
+    {
+      "name": "list_notes",
+      "summary": "List the notes displayed on the Notes page, including each note's ID, title, and body.",
+      "category": "notes",
+      "method": "GET",
+      "path": "/api/notes",
+      "params": [],
+      "authentication": {
+        "required": false,
+        "roles": []
+      },
+      "risk": {
+        "level": "read",
+        "reversible": true,
+        "idempotent": true,
+        "confirmation": false
+      },
+      "returns": "A notes array; each entry contains the note ID, title, and body.",
+      "errors": [
+        {
+          "code": "NETWORK_ERROR",
+          "meaning": "The notes request could not reach the server.",
+          "retryable": true,
+          "user_action": "Retry the request after checking connectivity."
+        }
+      ],
+      "when_to_use": "Use when the user wants to read the notes currently shown by the site.",
+      "evidence": [
+        "src/app/api/notes/route.ts:6 GET handler lists notes",
+        "src/app/page.tsx:10-12 page fetches and stores the notes",
+        "src/app/page.tsx:26-33 page displays every returned note"
+      ],
+      "ui_called": true,
+      "needs_endpoint": false
+    },
+    {
+      "name": "list_pinned_notes",
+      "summary": "List the note IDs pinned in this browser's local preference state.",
+      "category": "notes",
+      "method": "GET",
+      "path": "/api/pins",
+      "params": [],
+      "authentication": {
+        "required": false,
+        "roles": []
+      },
+      "risk": {
+        "level": "read",
+        "reversible": true,
+        "idempotent": true,
+        "confirmation": false
+      },
+      "returns": "A pinned note ID array equivalent to the JSON array currently stored under the browser localStorage key pinned.",
+      "errors": [
+        {
+          "code": "INVALID_PIN_STATE",
+          "meaning": "The stored pin preference is not a valid note ID array.",
+          "retryable": false,
+          "user_action": "Review or clear the malformed pin preference."
+        }
+      ],
+      "when_to_use": "Use when the user wants to know which notes are currently pinned.",
+      "evidence": [
+        "src/app/page.tsx:8 pinned note IDs are held as client state",
+        "src/app/page.tsx:12 page reads pinned note IDs from localStorage",
+        "src/app/page.tsx:30 pin state changes the control shown for each note"
+      ],
+      "ui_called": false,
+      "needs_endpoint": true,
+      "review": [
+        "REVIEW: define how the generated HTTP endpoint identifies and accesses the same browser-local pin preference without adding authentication or widening ownership."
+      ]
+    },
+    {
+      "name": "pin_note",
+      "summary": "Pin a note in this browser's local preference state.",
+      "category": "notes",
+      "method": "POST",
+      "path": "/api/pins/{note_id}",
+      "params": [
+        {
+          "name": "note_id",
+          "in": "path",
+          "type": "string",
+          "required": true,
+          "description": "The ID of the note to pin.",
+          "example": "n1"
+        }
+      ],
+      "authentication": {
+        "required": false,
+        "roles": []
+      },
+      "risk": {
+        "level": "write_reversible",
+        "reversible": true,
+        "idempotent": true,
+        "confirmation": false
+      },
+      "returns": "The updated pinned note ID array after the specified note is pinned.",
+      "errors": [
+        {
+          "code": "NOTE_NOT_FOUND",
+          "meaning": "No visible note has the supplied ID.",
+          "retryable": false,
+          "user_action": "List notes and choose a current note ID."
+        }
+      ],
+      "when_to_use": "Use when the user wants a currently displayed note marked as pinned.",
+      "evidence": [
+        "src/app/page.tsx:15-21 pin function adds an unpinned note ID and persists the array in localStorage",
+        "src/app/page.tsx:30 Pin button invokes the client-only pin function",
+        "src/lib/store.ts:5-8 seed note IDs include n1 and n2"
+      ],
+      "ui_called": false,
+      "needs_endpoint": true,
+      "review": [
+        "REVIEW: define how the generated HTTP endpoint identifies and accesses the same browser-local pin preference without adding authentication or widening ownership."
+      ]
+    },
+    {
+      "name": "unpin_note",
+      "summary": "Remove a note from this browser's local pinned preference state.",
+      "category": "notes",
+      "method": "DELETE",
+      "path": "/api/pins/{note_id}",
+      "params": [
+        {
+          "name": "note_id",
+          "in": "path",
+          "type": "string",
+          "required": true,
+          "description": "The ID of the note to unpin.",
+          "example": "n1"
+        }
+      ],
+      "authentication": {
+        "required": false,
+        "roles": []
+      },
+      "risk": {
+        "level": "write_reversible",
+        "reversible": true,
+        "idempotent": true,
+        "confirmation": false
+      },
+      "returns": "The updated pinned note ID array after the specified note is unpinned.",
+      "errors": [
+        {
+          "code": "NOTE_NOT_FOUND",
+          "meaning": "No visible note has the supplied ID.",
+          "retryable": false,
+          "user_action": "List notes and choose a current note ID."
+        }
+      ],
+      "when_to_use": "Use when the user wants a currently pinned note no longer marked as pinned.",
+      "evidence": [
+        "src/app/page.tsx:15-21 pin function removes an already pinned note ID and persists the array in localStorage",
+        "src/app/page.tsx:30 Unpin button invokes the client-only pin function",
+        "src/lib/store.ts:5-8 seed note IDs include n1 and n2"
+      ],
+      "ui_called": false,
+      "needs_endpoint": true,
+      "review": [
+        "REVIEW: define how the generated HTTP endpoint identifies and accesses the same browser-local pin preference without adding authentication or widening ownership."
+      ]
+    }
+  ]
+}

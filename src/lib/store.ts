@@ -23,3 +23,7 @@ export function deleteNote(id: string): boolean {
   notes.splice(i, 1);
   return true;
 }
+
+export function getNote(id: string): Note | undefined {
+  return notes.find((n) => n.id === id);
+}

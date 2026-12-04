@@ -9,15 +9,40 @@ export default function Home() {
 
   useEffect(() => {
     fetch("/api/notes").then((r) => r.json()).then((d) => setNotes(d.notes ?? []));
-    setPinned(JSON.parse(localStorage.getItem("pinned") ?? "[]"));
+    async function loadPins() {
+      const legacy = JSON.parse(localStorage.getItem("pinned") ?? "[]") as string[];
+      let current: string[];
+      if (!localStorage.getItem("pinned-server-migrated") && legacy.length) {
+        current = [];
+        for (const id of legacy) {
+          const response = await fetch(`/api/pins/${encodeURIComponent(id)}`, { method: "POST" });
+          if (response.ok) current = (await response.json()).pinned ?? current;
+        }
+        localStorage.setItem("pinned-server-migrated", "1");
+      } else {
+        const response = await fetch("/api/pins");
+        current = response.ok ? (await response.json()).pinned ?? [] : legacy;
+      }
+      setPinned(current);
+      localStorage.setItem("pinned", JSON.stringify(current));
+    }
+    void loadPins();
   }, []);
 
-  // Pinning is client-only today: it lives in localStorage, there is no server
-  // route for it. (Curlew should mark this action needs_endpoint.)
-  function pin(id: string) {
+  // Update immediately for the existing UI behavior, then reconcile with the
+  // browser-owned server state shared with the agent endpoints.
+  async function pin(id: string) {
     const next = pinned.includes(id) ? pinned.filter((p) => p !== id) : [...pinned, id];
     setPinned(next);
     localStorage.setItem("pinned", JSON.stringify(next));
+    const response = await fetch(`/api/pins/${encodeURIComponent(id)}`, {
+      method: pinned.includes(id) ? "DELETE" : "POST",
+    });
+    if (response.ok) {
+      const saved = (await response.json()).pinned ?? [];
+      setPinned(saved);
+      localStorage.setItem("pinned", JSON.stringify(saved));
+    }
   }
 
   return (
